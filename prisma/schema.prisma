@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  rating    Float    @default(5.0)
+  requests  RideRequest[]
+  createdAt DateTime @default(now())
+}
+
+model Cab {
+  id              String   @id @default(uuid())
+  driverName      String
+  vehicleType     String
+  seatCapacity    Int
+  luggageCapacity Int
+  currentLat      Float
+  currentLng      Float
+  status          String   @default("AVAILABLE")
+  pools           RidePool[]
+  createdAt       DateTime @default(now())
+}
+
+model RideRequest {
+  id              String   @id @default(uuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id])
+  pickupLat       Float
+  pickupLng       Float
+  dropLat         Float
+  dropLng         Float
+  seats           Int
+  luggage         Int
+  detourTolerance Float
+  status          String   @default("PENDING")
+  poolId          String?
+  pool            RidePool? @relation(fields: [poolId], references: [id])
+  createdAt       DateTime @default(now())
+}
+
+model RidePool {
+  id              String   @id @default(uuid())
+  cabId           String
+  cab             Cab      @relation(fields: [cabId], references: [id])
+  status          String   @default("OPEN")
+  totalDistance   Float    @default(0.0)
+  estimatedPrice  Float    @default(0.0)
+  requests        RideRequest[]
+  createdAt       DateTime @default(now())
+}
